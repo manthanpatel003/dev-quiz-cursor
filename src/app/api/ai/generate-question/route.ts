@@ -1,20 +1,25 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { GoogleGenerativeAI } from '@google/generative-ai'
+import { GoogleGenerativeAI } from "@google/generative-ai";
+import { NextRequest, NextResponse } from "next/server";
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
 export async function POST(request: NextRequest) {
-  const { category, difficulty, type } = await request.json()
+  const { category, difficulty, type } = await request.json();
 
   if (!category || !difficulty || !type) {
-    return NextResponse.json({ message: 'Missing required fields' }, { status: 400 })
+    return NextResponse.json(
+      { message: "Missing required fields" },
+      { status: 400 }
+    );
   }
 
   try {
-    const model = genAI.getGenerativeModel({ model: 'gemini-pro' })
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
     const prompt = `
-Generate a ${difficulty.toLowerCase()} level ${type.toLowerCase().replace('_', ' ')} question for the ${category} category.
+Generate a ${difficulty.toLowerCase()} level ${type
+      .toLowerCase()
+      .replace("_", " ")} question for the ${category} category.
 
 Requirements:
 - Make it educational and challenging
@@ -36,29 +41,45 @@ Format the response as JSON with the following structure:
 Category: ${category}
 Difficulty: ${difficulty}
 Type: ${type}
-`
+`;
 
-    const result = await model.generateContent(prompt)
-    const response = await result.response
-    const text = response.text()
+    const result = await model.generateContent(prompt);
+    const response = await result.response;
+    const text = response.text();
 
     // Parse the JSON response
-    let questionData
+    let questionData;
     try {
-      questionData = JSON.parse(text)
-    } catch (parseError) {
-      // If parsing fails, create a fallback question
-      questionData = {
-        content: `What is the time complexity of binary search?`,
-        options: ['O(n)', 'O(log n)', 'O(n²)', 'O(1)'],
-        correctAnswer: 'O(log n)',
-        explanation: 'Binary search has O(log n) time complexity because it eliminates half of the remaining elements in each iteration.'
+      console.log("Text:", text);
+
+      // Extract JSON from markdown code blocks if present
+      let jsonText = text.trim();
+      if (jsonText.startsWith("```json") && jsonText.endsWith("```")) {
+        jsonText = jsonText.slice(7, -3).trim(); // Remove ```json and ```
+      } else if (jsonText.startsWith("```") && jsonText.endsWith("```")) {
+        jsonText = jsonText.slice(3, -3).trim(); // Remove ``` and ```
       }
+
+      questionData = JSON.parse(jsonText);
+    } catch (parseError) {
+      // If parsing fails, throw an error instead of using fallback
+      console.error("Failed to parse AI response:", parseError);
+      console.error("Raw AI response:", text);
+      throw new Error(
+        `Failed to parse AI response: ${
+          parseError instanceof Error
+            ? parseError.message
+            : "Unknown parsing error"
+        }`
+      );
     }
 
-    return NextResponse.json(questionData)
+    return NextResponse.json(questionData);
   } catch (error) {
-    console.error('AI generation error:', error)
-    return NextResponse.json({ message: 'Failed to generate question' }, { status: 500 })
+    console.error("AI generation error:", error);
+    return NextResponse.json(
+      { message: "Failed to generate question" },
+      { status: 500 }
+    );
   }
 }

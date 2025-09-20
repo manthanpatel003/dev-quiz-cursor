@@ -1,31 +1,38 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { useSession } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
-import { Button } from '@/components/ui/button'
-import { 
-  CodeBracketIcon, 
+import { Button } from "@/components/ui/button";
+import {
   ArrowLeftIcon,
+  BookmarkIcon,
+  CodeBracketIcon,
+  DocumentTextIcon,
   PlayIcon,
-  SaveIcon,
-  DocumentTextIcon
-} from '@heroicons/react/24/outline'
-import toast from 'react-hot-toast'
+} from "@heroicons/react/24/outline";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
 // Monaco Editor will be imported dynamically
-let MonacoEditor: any = null
+let MonacoEditor: React.ComponentType<{
+  height: string;
+  language: string;
+  value: string;
+  onChange: (value: string | undefined) => void;
+  theme: string;
+  options: Record<string, unknown>;
+}> | null = null;
 
 const languages = [
-  { value: 'javascript', label: 'JavaScript' },
-  { value: 'typescript', label: 'TypeScript' },
-  { value: 'python', label: 'Python' },
-  { value: 'java', label: 'Java' },
-  { value: 'cpp', label: 'C++' },
-  { value: 'go', label: 'Go' },
-  { value: 'rust', label: 'Rust' },
-  { value: 'sql', label: 'SQL' }
-]
+  { value: "javascript", label: "JavaScript" },
+  { value: "typescript", label: "TypeScript" },
+  { value: "python", label: "Python" },
+  { value: "java", label: "Java" },
+  { value: "cpp", label: "C++" },
+  { value: "go", label: "Go" },
+  { value: "rust", label: "Rust" },
+  { value: "sql", label: "SQL" },
+];
 
 const templates = {
   javascript: `// JavaScript Template
@@ -83,91 +90,93 @@ SELECT
 FROM 
     -- table_name
 WHERE 
-    -- conditions;`
-}
+    -- conditions;`,
+};
 
 export default function CodeEditor() {
-  const { data: session, status } = useSession()
-  const router = useRouter()
-  const [code, setCode] = useState('')
-  const [language, setLanguage] = useState('javascript')
-  const [isEditorLoaded, setIsEditorLoaded] = useState(false)
-  const [output, setOutput] = useState('')
-  const [isRunning, setIsRunning] = useState(false)
+  const { data: session, status } = useSession();
+  const router = useRouter();
+  const [code, setCode] = useState("");
+  const [language, setLanguage] = useState("javascript");
+  const [isEditorLoaded, setIsEditorLoaded] = useState(false);
+  const [output, setOutput] = useState("");
+  const [isRunning, setIsRunning] = useState(false);
 
   useEffect(() => {
-    if (status === 'unauthenticated') {
-      router.push('/auth/signin')
+    if (status === "unauthenticated") {
+      router.push("/auth/signin");
     }
-  }, [status, router])
+  }, [status, router]);
 
   useEffect(() => {
     // Load Monaco Editor dynamically
     const loadMonaco = async () => {
       try {
-        const monaco = await import('@monaco-editor/react')
-        MonacoEditor = monaco.default
-        setIsEditorLoaded(true)
+        const monaco = await import("@monaco-editor/react");
+        MonacoEditor = monaco.default;
+        setIsEditorLoaded(true);
       } catch (error) {
-        console.error('Failed to load Monaco Editor:', error)
-        toast.error('Failed to load code editor')
+        console.error("Failed to load Monaco Editor:", error);
+        toast.error("Failed to load code editor");
       }
-    }
-    loadMonaco()
-  }, [])
+    };
+    loadMonaco();
+  }, []);
 
   useEffect(() => {
     // Set initial template
-    setCode(templates[language as keyof typeof templates] || '')
-  }, [language])
+    setCode(templates[language as keyof typeof templates] || "");
+  }, [language]);
 
   const handleLanguageChange = (newLanguage: string) => {
-    setLanguage(newLanguage)
-    setCode(templates[newLanguage as keyof typeof templates] || '')
-  }
+    setLanguage(newLanguage);
+    setCode(templates[newLanguage as keyof typeof templates] || "");
+  };
 
   const runCode = async () => {
-    setIsRunning(true)
-    setOutput('Running code...')
-    
+    setIsRunning(true);
+    setOutput("Running code...");
+
     try {
       // Simulate code execution
-      await new Promise(resolve => setTimeout(resolve, 1000))
-      
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
       // In a real implementation, you would send the code to a backend service
       // that can execute the code safely
-      setOutput('Code executed successfully!\n\nNote: This is a demo. In a real implementation, your code would be executed on a secure backend service.')
+      setOutput(
+        "Code executed successfully!\n\nNote: This is a demo. In a real implementation, your code would be executed on a secure backend service."
+      );
     } catch (error) {
-      setOutput('Error executing code: ' + error)
+      setOutput("Error executing code: " + error);
     } finally {
-      setIsRunning(false)
+      setIsRunning(false);
     }
-  }
+  };
 
   const saveCode = async () => {
     try {
-      const response = await fetch('/api/code/save', {
-        method: 'POST',
+      const response = await fetch("/api/code/save", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           code,
           language,
         }),
-      })
+      });
 
       if (response.ok) {
-        toast.success('Code saved successfully!')
+        toast.success("Code saved successfully!");
       } else {
-        toast.error('Failed to save code')
+        toast.error("Failed to save code");
       }
     } catch (error) {
-      toast.error('An error occurred while saving')
+      toast.error("An error occurred while saving");
     }
-  }
+  };
 
-  if (status === 'loading') {
+  if (status === "loading") {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
@@ -175,11 +184,11 @@ export default function CodeEditor() {
           <p className="mt-4 text-gray-600 dark:text-gray-400">Loading...</p>
         </div>
       </div>
-    )
+    );
   }
 
   if (!session) {
-    return null
+    return null;
   }
 
   return (
@@ -191,7 +200,7 @@ export default function CodeEditor() {
             <div className="flex items-center">
               <Button
                 variant="ghost"
-                onClick={() => router.push('/dashboard')}
+                onClick={() => router.push("/dashboard")}
                 className="mr-4"
               >
                 <ArrowLeftIcon className="h-5 w-5 mr-2" />
@@ -199,7 +208,9 @@ export default function CodeEditor() {
               </Button>
               <div className="flex items-center space-x-2">
                 <CodeBracketIcon className="h-8 w-8 text-blue-600" />
-                <span className="text-xl font-bold text-gray-900 dark:text-white">Code Editor</span>
+                <span className="text-xl font-bold text-gray-900 dark:text-white">
+                  Code Editor
+                </span>
               </div>
             </div>
             <div className="flex items-center space-x-4">
@@ -216,10 +227,10 @@ export default function CodeEditor() {
               </select>
               <Button onClick={runCode} disabled={isRunning} variant="outline">
                 <PlayIcon className="h-4 w-4 mr-2" />
-                {isRunning ? 'Running...' : 'Run'}
+                {isRunning ? "Running..." : "Run"}
               </Button>
               <Button onClick={saveCode}>
-                <SaveIcon className="h-4 w-4 mr-2" />
+                <BookmarkIcon className="h-4 w-4 mr-2" />
                 Save
               </Button>
             </div>
@@ -234,7 +245,12 @@ export default function CodeEditor() {
             <div className="flex items-center space-x-4">
               <DocumentTextIcon className="h-5 w-5 text-gray-500" />
               <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                main.{language === 'javascript' ? 'js' : language === 'typescript' ? 'ts' : language}
+                main.
+                {language === "javascript"
+                  ? "js"
+                  : language === "typescript"
+                  ? "ts"
+                  : language}
               </span>
             </div>
           </div>
@@ -244,12 +260,12 @@ export default function CodeEditor() {
                 height="100%"
                 language={language}
                 value={code}
-                onChange={(value: string) => setCode(value || '')}
+                onChange={(value: string | undefined) => setCode(value || "")}
                 theme="vs-dark"
                 options={{
                   minimap: { enabled: false },
                   fontSize: 14,
-                  lineNumbers: 'on',
+                  lineNumbers: "on",
                   roundedSelection: false,
                   scrollBeyondLastLine: false,
                   automaticLayout: true,
@@ -259,7 +275,9 @@ export default function CodeEditor() {
               <div className="h-full flex items-center justify-center bg-gray-100 dark:bg-gray-800">
                 <div className="text-center">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-                  <p className="text-gray-600 dark:text-gray-400">Loading editor...</p>
+                  <p className="text-gray-600 dark:text-gray-400">
+                    Loading editor...
+                  </p>
                 </div>
               </div>
             )}
@@ -269,7 +287,9 @@ export default function CodeEditor() {
         {/* Output Panel */}
         <div className="w-96 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col">
           <div className="bg-gray-50 dark:bg-gray-700 px-4 py-2 border-b border-gray-200 dark:border-gray-600">
-            <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">Output</h3>
+            <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Output
+            </h3>
           </div>
           <div className="flex-1 p-4">
             <pre className="text-sm text-gray-900 dark:text-white whitespace-pre-wrap font-mono">
@@ -279,5 +299,5 @@ export default function CodeEditor() {
         </div>
       </div>
     </div>
-  )
+  );
 }

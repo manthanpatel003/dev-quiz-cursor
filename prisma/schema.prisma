@@ -6,130 +6,119 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mongodb"
   url      = env("DATABASE_URL")
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  password  String?
-  name      String?
-  image     String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  email         String    @unique
+  emailVerified DateTime?
+  password      String?
+  name          String?
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   // Profile details
-  bio       String?
-  location  String?
-  website   String?
-  github    String?
-  linkedin  String?
+  bio      String?
+  location String?
+  website  String?
+  github   String?
+  linkedin String?
 
   // Learning progress
-  streak    Int      @default(0)
-  level     String   @default("Beginner")
-  xp        Int      @default(0)
+  streak Int    @default(0)
+  level  String @default("Beginner")
+  xp     Int    @default(0)
 
   // Relations
-  progress     UserProgress[]
-  submissions  CodeSubmission[]
-  sessions     Session[]
-  accounts     Account[]
-
-  @@map("users")
+  progress    UserProgress[]
+  submissions CodeSubmission[]
+  sessions    Session[]
+  accounts    Account[]
 }
 
 model Session {
-  id        String   @id @default(cuid())
-  sessionToken String @unique
-  userId    String
-  expires   DateTime
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("sessions")
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  sessionToken String   @unique
+  userId       String   @db.ObjectId
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Account {
-  id                String  @id @default(cuid())
-  userId            String
+  id                String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String  @db.ObjectId
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
+  refresh_token     String?
+  access_token      String?
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String? @db.Text
+  id_token          String?
   session_state     String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
-  @@map("accounts")
 }
 
 model Category {
-  id          String     @id @default(cuid())
-  name        String     @unique
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String   @unique
   description String?
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   // Relations
   questions Question[]
-
-  @@map("categories")
 }
 
 model Question {
-  id            String     @id @default(cuid())
+  id            String       @id @default(auto()) @map("_id") @db.ObjectId
   type          QuestionType
-  content       String     @db.Text
-  options       Json?      // For multiple choice questions
-  correctAnswer String     @db.Text
-  explanation   String?    @db.Text
+  content       String
+  options       Json? // For multiple choice questions
+  correctAnswer String
+  explanation   String?
   difficulty    Difficulty
-  categoryId    String
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
+  categoryId    String       @db.ObjectId
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
 
   // Relations
   category Category       @relation(fields: [categoryId], references: [id])
   progress UserProgress[]
-
-  @@map("questions")
 }
 
 model UserProgress {
-  id          String    @id @default(cuid())
-  userId      String
-  questionId  String
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String   @db.ObjectId
+  questionId  String   @db.ObjectId
   isCorrect   Boolean
-  completedAt DateTime  @default(now())
-  timeSpent   Int?      // in seconds
-  attempts    Int       @default(1)
+  completedAt DateTime @default(now())
+  timeSpent   Int? // in seconds
+  attempts    Int      @default(1)
 
   // Relations
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
   @@unique([userId, questionId])
-  @@map("user_progress")
 }
 
 model CodeSubmission {
-  id        String   @id @default(cuid())
-  userId    String
-  code      String   @db.Text
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  code      String
   language  String
   createdAt DateTime @default(now())
 
   // Relations
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("code_submissions")
 }
 
 enum QuestionType {
