@@ -29,7 +29,7 @@ interface DashboardStats {
 
 export default function Dashboard() {
   const { data: session, status } = useSession();
-  const [stats, setStats] = useState<DashboardStats>({
+  const [stats] = useState<DashboardStats>({
     totalQuestions: 0,
     correctAnswers: 0,
     currentStreak: 0,
@@ -68,7 +68,7 @@ export default function Dashboard() {
         {/* Welcome Section */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-            Welcome back, {session.user?.name || "Student"}!
+            Welcome back, {session?.user?.name || "Student"}!
           </h1>
           <p className="mt-2 text-gray-600 dark:text-gray-400">
             Ready to continue your learning journey?

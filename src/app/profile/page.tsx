@@ -98,7 +98,7 @@ export default function Profile() {
       setProfile((prev) => (prev ? { ...prev, ...formData } : null));
       setIsEditing(false);
       toast.success("Profile updated successfully!");
-    } catch (error) {
+    } catch {
       toast.error("Failed to update profile");
     } finally {
       setIsLoading(false);

@@ -5,6 +5,24 @@ import NextAuth, { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GitHubProvider from "next-auth/providers/github";
 
+// Extend the built-in session types
+declare module "next-auth" {
+  interface Session {
+    user: {
+      id: string;
+      email: string;
+      name?: string | null;
+      image?: string | null;
+    };
+  }
+}
+
+declare module "next-auth/jwt" {
+  interface JWT {
+    id: string;
+  }
+}
+
 const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
   providers: [
@@ -58,7 +76,7 @@ const authOptions: NextAuthOptions = {
     strategy: "jwt" as const,
   },
   callbacks: {
-    async signIn({ user, account, profile, email, credentials }) {
+    async signIn({ user, account, profile, email }) {
       console.log("SignIn callback:", { user, account, profile, email });
 
       // Allow account linking for OAuth providers
@@ -76,7 +94,7 @@ const authOptions: NextAuthOptions = {
     },
     async session({ session, token }) {
       console.log("Session callback:", { session, token });
-      if (token) {
+      if (token && session.user) {
         session.user.id = token.id as string;
       }
       return session;

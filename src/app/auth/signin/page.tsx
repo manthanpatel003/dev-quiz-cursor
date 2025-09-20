@@ -4,19 +4,17 @@ import { Button } from "@/components/ui/button";
 import { CodeBracketIcon } from "@heroicons/react/24/outline";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
 export default function SignIn() {
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
 
   const handleGitHubSignIn = async () => {
     setIsLoading(true);
     try {
       await signIn("github", { callbackUrl: "/dashboard" });
-    } catch (error) {
+    } catch {
       toast.error("GitHub sign-in failed");
       setIsLoading(false);
     }

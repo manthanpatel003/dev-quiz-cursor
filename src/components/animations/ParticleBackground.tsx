@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import Particles from "react-particles";
-import type { Container, Engine } from "tsparticles-engine";
+import type { Engine } from "tsparticles-engine";
 import { loadSlim } from "tsparticles-slim";
 
 interface ParticleBackgroundProps {
@@ -20,12 +20,9 @@ export default function ParticleBackground({
     await loadSlim(engine);
   }, []);
 
-  const particlesLoaded = useCallback(
-    async (container: Container | undefined) => {
-      // Particles loaded callback
-    },
-    []
-  );
+  const particlesLoaded = useCallback(async () => {
+    // Particles loaded callback
+  }, []);
 
   return (
     <Particles

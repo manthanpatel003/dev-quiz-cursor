@@ -45,7 +45,7 @@ export async function apiRequest(
   if (requireAuth) {
     const token = getAuthToken();
     if (token) {
-      headers.Authorization = `Bearer ${token}`;
+      (headers as Record<string, string>).Authorization = `Bearer ${token}`;
     } else {
       throw new Error("Authentication required but no token found");
     }
@@ -77,14 +77,14 @@ export const api = {
   get: (endpoint: string, requireAuth = false) =>
     apiRequest(endpoint, { method: "GET", requireAuth }),
 
-  post: (endpoint: string, data: any, requireAuth = false) =>
+  post: (endpoint: string, data: unknown, requireAuth = false) =>
     apiRequest(endpoint, {
       method: "POST",
       body: JSON.stringify(data),
       requireAuth,
     }),
 
-  put: (endpoint: string, data: any, requireAuth = false) =>
+  put: (endpoint: string, data: unknown, requireAuth = false) =>
     apiRequest(endpoint, {
       method: "PUT",
       body: JSON.stringify(data),
