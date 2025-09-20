@@ -1,9 +1,10 @@
+import { ErrorBoundary } from "@/components/error-boundary";
+import Navbar from "@/components/Navbar";
+import { Providers } from "@/components/providers";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
-import { Providers } from "@/components/providers";
 import { Toaster } from "react-hot-toast";
-import { ErrorBoundary } from "@/components/error-boundary";
+import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,7 +18,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "AI Learning Platform",
-  description: "Master programming with AI-powered questions and code challenges",
+  description:
+    "Master programming with AI-powered questions and code challenges",
 };
 
 export default function RootLayout({
@@ -32,7 +34,8 @@ export default function RootLayout({
       >
         <ErrorBoundary>
           <Providers>
-            {children}
+            <Navbar />
+            <main>{children}</main>
             <Toaster position="top-right" />
           </Providers>
         </ErrorBoundary>

@@ -1,10 +1,9 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { api } from "@/lib/api";
 import {
-  ArrowLeftIcon,
   BookmarkIcon,
-  CodeBracketIcon,
   DocumentTextIcon,
   PlayIcon,
 } from "@heroicons/react/24/outline";
@@ -155,24 +154,19 @@ export default function CodeEditor() {
 
   const saveCode = async () => {
     try {
-      const response = await fetch("/api/code/save", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+      await api.post(
+        "/code/save",
+        {
           code,
           language,
-        }),
-      });
+        },
+        true
+      ); // Require authentication
 
-      if (response.ok) {
-        toast.success("Code saved successfully!");
-      } else {
-        toast.error("Failed to save code");
-      }
+      toast.success("Code saved successfully!");
     } catch (error) {
-      toast.error("An error occurred while saving");
+      console.error("Error saving code:", error);
+      toast.error("Failed to save code");
     }
   };
 
@@ -193,50 +187,35 @@ export default function CodeEditor() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      {/* Navigation */}
-      <nav className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            <div className="flex items-center">
-              <Button
-                variant="ghost"
-                onClick={() => router.push("/dashboard")}
-                className="mr-4"
-              >
-                <ArrowLeftIcon className="h-5 w-5 mr-2" />
-                Back to Dashboard
-              </Button>
-              <div className="flex items-center space-x-2">
-                <CodeBracketIcon className="h-8 w-8 text-blue-600" />
-                <span className="text-xl font-bold text-gray-900 dark:text-white">
-                  Code Editor
-                </span>
-              </div>
-            </div>
-            <div className="flex items-center space-x-4">
-              <select
-                value={language}
-                onChange={(e) => handleLanguageChange(e.target.value)}
-                className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-              >
-                {languages.map((lang) => (
-                  <option key={lang.value} value={lang.value}>
-                    {lang.label}
-                  </option>
-                ))}
-              </select>
-              <Button onClick={runCode} disabled={isRunning} variant="outline">
-                <PlayIcon className="h-4 w-4 mr-2" />
-                {isRunning ? "Running..." : "Run"}
-              </Button>
-              <Button onClick={saveCode}>
-                <BookmarkIcon className="h-4 w-4 mr-2" />
-                Save
-              </Button>
-            </div>
+      {/* Code Editor Controls */}
+      <div className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 p-4">
+        <div className="max-w-7xl mx-auto flex justify-between items-center">
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+            Code Editor
+          </h1>
+          <div className="flex items-center space-x-4">
+            <select
+              value={language}
+              onChange={(e) => handleLanguageChange(e.target.value)}
+              className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+            >
+              {languages.map((lang) => (
+                <option key={lang.value} value={lang.value}>
+                  {lang.label}
+                </option>
+              ))}
+            </select>
+            <Button onClick={runCode} disabled={isRunning} variant="outline">
+              <PlayIcon className="h-4 w-4 mr-2" />
+              {isRunning ? "Running..." : "Run"}
+            </Button>
+            <Button onClick={saveCode}>
+              <BookmarkIcon className="h-4 w-4 mr-2" />
+              Save
+            </Button>
           </div>
         </div>
-      </nav>
+      </div>
 
       <div className="flex h-[calc(100vh-4rem)]">
         {/* Editor */}

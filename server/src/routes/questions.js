@@ -1,19 +1,19 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { NextRequest, NextResponse } from "next/server";
+import express from "express";
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+const router = express.Router();
+console.log(process.env.GEMINI_API_KEY);
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
-export async function POST(request: NextRequest) {
-  const { category, difficulty, type } = await request.json();
-
-  if (!category || !difficulty || !type) {
-    return NextResponse.json(
-      { message: "Missing required fields" },
-      { status: 400 }
-    );
-  }
-
+// Generate AI question
+router.post("/generate", async (req, res) => {
   try {
+    const { category, difficulty, type } = req.body;
+
+    if (!category || !difficulty || !type) {
+      return res.status(400).json({ message: "Missing required fields" });
+    }
+
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
     const prompt = `
@@ -50,7 +50,7 @@ Type: ${type}
     // Parse the JSON response
     let questionData;
     try {
-      console.log("Text:", text);
+      console.log("AI Response:", text);
 
       // Extract JSON from markdown code blocks if present
       let jsonText = text.trim();
@@ -62,7 +62,6 @@ Type: ${type}
 
       questionData = JSON.parse(jsonText);
     } catch (parseError) {
-      // If parsing fails, throw an error instead of using fallback
       console.error("Failed to parse AI response:", parseError);
       console.error("Raw AI response:", text);
       throw new Error(
@@ -74,12 +73,11 @@ Type: ${type}
       );
     }
 
-    return NextResponse.json(questionData);
+    res.json(questionData);
   } catch (error) {
     console.error("AI generation error:", error);
-    return NextResponse.json(
-      { message: "Failed to generate question" },
-      { status: 500 }
-    );
+    res.status(500).json({ message: "Failed to generate question" });
   }
-}
+});
+
+export default router;

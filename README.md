@@ -1,85 +1,128 @@
-# AI Learning Platform
+# 🚀 AI Learning Platform - Next Level
 
-A comprehensive learning platform with AI-powered questions, built-in code editor, and user management system.
+A cutting-edge AI-powered learning platform with beautiful animations, separate backend architecture, and modern UI components.
 
-## Features
+## ✨ Features
 
-- 🤖 **AI-Generated Questions**: Get unlimited practice with AI-generated questions tailored to your skill level
-- 💻 **Built-in Code Editor**: Practice coding with Monaco Editor supporting multiple languages
-- 📊 **Progress Tracking**: Monitor your learning journey with detailed analytics and streaks
-- 🔐 **Authentication**: Secure user authentication with NextAuth.js
-- 📱 **Responsive Design**: Modern, mobile-first design with dark/light mode support
+- 🤖 **AI-Generated Questions**: Unlimited practice with Google Gemini AI-powered questions
+- 💻 **Advanced Code Editor**: Monaco Editor with multi-language support
+- 📊 **Smart Progress Tracking**: Detailed analytics with animated progress rings
+- 🔐 **Secure Authentication**: NextAuth.js with GitHub OAuth
+- 🎨 **Modern Animations**: Framer Motion, GSAP, and particle effects
+- 📱 **Responsive Design**: Beautiful glassmorphism UI with dark/light mode
+- 🏗️ **Microservices Architecture**: Separate Express backend and Next.js frontend
 
-## Tech Stack
+## 🛠️ Tech Stack
 
-- **Frontend**: Next.js 15, React 19, TypeScript, Tailwind CSS
-- **Backend**: Next.js API Routes, Prisma ORM
-- **Database**: PostgreSQL
-- **Authentication**: NextAuth.js
-- **AI**: Google Gemini API
+### Frontend (Next.js)
+
+- **Framework**: Next.js 15 with App Router
+- **UI**: React 19, TypeScript, Tailwind CSS
+- **Animations**: Framer Motion, GSAP, React Particles
 - **Code Editor**: Monaco Editor
-- **Charts**: Recharts
-- **UI Components**: Custom components with Tailwind CSS
+- **Authentication**: NextAuth.js (GitHub OAuth)
 
-## Getting Started
+### Backend (Express)
+
+- **Framework**: Express.js with Node.js
+- **Database**: MongoDB with Prisma ORM
+- **AI**: Google Gemini API
+- **Security**: Helmet, CORS, JWT
+
+## 🚀 Quick Start
 
 ### Prerequisites
 
-- Node.js 18+ 
-- PostgreSQL database
+- Node.js 18+
+- MongoDB database (local or cloud)
 - Google Gemini API key
 
-### Installation
+### ⚡ One-Command Setup
 
-1. Clone the repository:
+```bash
+# Install all dependencies (frontend + backend)
+npm run install:all
+
+# Start both servers simultaneously
+npm run dev:both
+```
+
+### 📋 Manual Setup
+
+#### 1. Clone & Install
+
 ```bash
 git clone <repository-url>
 cd ai-learning-platform
+npm run install:all
 ```
 
-2. Install dependencies:
-```bash
-npm install
-```
+#### 2. Environment Configuration
 
-3. Set up environment variables:
-```bash
-cp .env.local.example .env.local
-```
+**Frontend (.env.local):**
 
-4. Configure your environment variables in `.env.local`:
 ```env
-# Database
-DATABASE_URL="postgresql://username:password@localhost:5432/ai_learning_platform?schema=public"
+# Backend API
+NEXT_PUBLIC_API_URL=http://localhost:5000/api
 
 # NextAuth
-NEXTAUTH_SECRET="your-secret-key-here"
-NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_SECRET=your-nextauth-secret-key-here
+NEXTAUTH_URL=http://localhost:3000
 
-# Gemini AI
-GEMINI_API_KEY="your-gemini-api-key-here"
-
-# Google OAuth (optional)
-GOOGLE_CLIENT_ID="your-google-client-id"
-GOOGLE_CLIENT_SECRET="your-google-client-secret"
+# GitHub OAuth
+GITHUB_CLIENT_ID=your-github-client-id
+GITHUB_CLIENT_SECRET=your-github-client-secret
 ```
 
-5. Set up the database:
+**Backend (server/.env):**
+
+```env
+# Database
+DATABASE_URL=mongodb://localhost:27017/ai_learning_platform
+
+# Security
+JWT_SECRET=your-jwt-secret-key-here
+PORT=5000
+NODE_ENV=development
+
+# AI
+GEMINI_API_KEY=your-gemini-api-key-here
+
+# CORS
+CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+```
+
+#### 3. Database Setup
+
 ```bash
+cd server
+npx prisma generate
 npx prisma db push
 ```
 
-6. Generate Prisma client:
+#### 4. Start Development Servers
+
+**Option 1: Both servers at once**
+
 ```bash
-npx prisma generate
+npm run dev:both
 ```
 
-7. Start the development server:
+**Option 2: Separate terminals**
+
 ```bash
+# Terminal 1: Backend
+npm run dev:server
+
+# Terminal 2: Frontend
 npm run dev
 ```
 
-8. Open [http://localhost:3000](http://localhost:3000) in your browser.
+#### 5. Access the Application
+
+- **Frontend**: http://localhost:3000
+- **Backend API**: http://localhost:5000/api
+- **Health Check**: http://localhost:5000/health
 
 ## Project Structure
 
@@ -111,12 +154,14 @@ npm run dev
 ## Features Overview
 
 ### AI Question Generation
+
 - Multiple question types: Multiple choice, True/False, Code completion, Logic puzzles, Algorithm questions
 - Difficulty levels: Beginner, Intermediate, Advanced
 - Categories: Algorithms, Data Structures, Problem Solving, Logic
 - Real-time AI-powered question generation using Google Gemini
 
 ### Code Editor
+
 - Monaco Editor integration
 - Support for multiple programming languages
 - Syntax highlighting and auto-completion
@@ -124,6 +169,7 @@ npm run dev
 - Save and load code snippets
 
 ### User Management
+
 - User registration and authentication
 - Profile management with social links
 - Progress tracking and analytics
@@ -131,6 +177,7 @@ npm run dev
 - Level progression
 
 ### Dashboard
+
 - Overview of learning progress
 - Recent activity feed
 - Quick access to features

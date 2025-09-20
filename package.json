@@ -1,12 +1,15 @@
 {
-  "name": "ai-learning-platform",
+  "name": "ai-learning-platform-client",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "dev:server": "cd server && npm run dev",
+    "dev:both": "concurrently \"npm run dev:server\" \"npm run dev\"",
+    "install:all": "npm install && cd server && npm install"
   },
   "dependencies": {
     "@google/generative-ai": "^0.21.0",
@@ -19,14 +22,18 @@
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "framer-motion": "^11.11.17",
+    "gsap": "^3.12.8",
+    "lottie-react": "^2.4.0",
     "next": "15.5.3",
     "next-auth": "^4.24.10",
     "pg": "^8.12.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-hot-toast": "^2.4.1",
+    "react-particles": "^2.12.2",
     "recharts": "^2.12.7",
-    "tailwind-merge": "^2.5.4"
+    "tailwind-merge": "^2.5.4",
+    "tsparticles-slim": "^2.12.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
@@ -36,6 +43,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "autoprefixer": "^10.4.0",
+    "concurrently": "^9.2.1",
     "eslint": "^9",
     "eslint-config-next": "15.5.3",
     "prisma": "^6.16.2",

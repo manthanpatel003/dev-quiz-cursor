@@ -1,52 +1,52 @@
-'use client'
+"use client";
 
-import { useSession } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { 
-  CodeBracketIcon, 
-  ChartBarIcon, 
-  ClockIcon, 
-  TrophyIcon,
+import { Button } from "@/components/ui/button";
+import {
+  AcademicCapIcon,
+  ChartBarIcon,
+  ClockIcon,
+  CodeBracketIcon,
   FireIcon,
-  AcademicCapIcon
-} from '@heroicons/react/24/outline'
+  TrophyIcon,
+} from "@heroicons/react/24/outline";
+import { useSession } from "next-auth/react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 interface DashboardStats {
-  totalQuestions: number
-  correctAnswers: number
-  currentStreak: number
-  level: string
-  xp: number
+  totalQuestions: number;
+  correctAnswers: number;
+  currentStreak: number;
+  level: string;
+  xp: number;
   recentActivity: Array<{
-    id: string
-    type: string
-    description: string
-    timestamp: Date
-  }>
+    id: string;
+    type: string;
+    description: string;
+    timestamp: Date;
+  }>;
 }
 
 export default function Dashboard() {
-  const { data: session, status } = useSession()
-  const router = useRouter()
+  const { data: session, status } = useSession();
   const [stats, setStats] = useState<DashboardStats>({
     totalQuestions: 0,
     correctAnswers: 0,
     currentStreak: 0,
-    level: 'Beginner',
+    level: "Beginner",
     xp: 0,
-    recentActivity: []
-  })
+    recentActivity: [],
+  });
 
+  // Load user stats when session is available
   useEffect(() => {
-    if (status === 'unauthenticated') {
-      router.push('/auth/signin')
+    if (session?.user) {
+      // You can fetch user stats from your backend API here
+      // For now, we'll use default values
     }
-  }, [status, router])
+  }, [session]);
 
-  if (status === 'loading') {
+  if (status === "loading") {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
@@ -54,44 +54,21 @@ export default function Dashboard() {
           <p className="mt-4 text-gray-600 dark:text-gray-400">Loading...</p>
         </div>
       </div>
-    )
+    );
   }
 
-  if (!session) {
-    return null
-  }
-
-  const accuracy = stats.totalQuestions > 0 ? (stats.correctAnswers / stats.totalQuestions) * 100 : 0
+  const accuracy =
+    stats.totalQuestions > 0
+      ? (stats.correctAnswers / stats.totalQuestions) * 100
+      : 0;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      {/* Navigation */}
-      <nav className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            <div className="flex items-center">
-              <div className="flex items-center space-x-2">
-                <CodeBracketIcon className="h-8 w-8 text-blue-600" />
-                <span className="text-xl font-bold text-gray-900 dark:text-white">AI Learning</span>
-              </div>
-            </div>
-            <div className="flex items-center space-x-4">
-              <Link href="/profile">
-                <Button variant="ghost">Profile</Button>
-              </Link>
-              <Button variant="outline" onClick={() => router.push('/api/auth/signout')}>
-                Sign Out
-              </Button>
-            </div>
-          </div>
-        </div>
-      </nav>
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Welcome Section */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-            Welcome back, {session.user?.name || 'Student'}!
+            Welcome back, {session.user?.name || "Student"}!
           </h1>
           <p className="mt-2 text-gray-600 dark:text-gray-400">
             Ready to continue your learning journey?
@@ -106,8 +83,12 @@ export default function Dashboard() {
                 <CodeBracketIcon className="h-6 w-6 text-blue-600" />
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Questions Solved</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.totalQuestions}</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                  Questions Solved
+                </p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                  {stats.totalQuestions}
+                </p>
               </div>
             </div>
           </div>
@@ -118,8 +99,12 @@ export default function Dashboard() {
                 <ChartBarIcon className="h-6 w-6 text-green-600" />
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Accuracy</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{accuracy.toFixed(1)}%</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                  Accuracy
+                </p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                  {accuracy.toFixed(1)}%
+                </p>
               </div>
             </div>
           </div>
@@ -130,8 +115,12 @@ export default function Dashboard() {
                 <FireIcon className="h-6 w-6 text-orange-600" />
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Current Streak</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.currentStreak} days</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                  Current Streak
+                </p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                  {stats.currentStreak} days
+                </p>
               </div>
             </div>
           </div>
@@ -142,8 +131,12 @@ export default function Dashboard() {
                 <TrophyIcon className="h-6 w-6 text-purple-600" />
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Level</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.level}</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                  Level
+                </p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                  {stats.level}
+                </p>
               </div>
             </div>
           </div>
@@ -152,7 +145,9 @@ export default function Dashboard() {
         {/* Quick Actions */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
           <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">Quick Actions</h2>
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+              Quick Actions
+            </h2>
             <div className="space-y-4">
               <Link href="/questions">
                 <Button className="w-full justify-start">
@@ -176,16 +171,23 @@ export default function Dashboard() {
           </div>
 
           <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">Recent Activity</h2>
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+              Recent Activity
+            </h2>
             <div className="space-y-3">
               {stats.recentActivity.length > 0 ? (
                 stats.recentActivity.map((activity) => (
-                  <div key={activity.id} className="flex items-center space-x-3">
+                  <div
+                    key={activity.id}
+                    className="flex items-center space-x-3"
+                  >
                     <div className="p-1 bg-gray-100 dark:bg-gray-700 rounded-full">
                       <ClockIcon className="h-4 w-4 text-gray-600 dark:text-gray-400" />
                     </div>
                     <div>
-                      <p className="text-sm text-gray-900 dark:text-white">{activity.description}</p>
+                      <p className="text-sm text-gray-900 dark:text-white">
+                        {activity.description}
+                      </p>
                       <p className="text-xs text-gray-500 dark:text-gray-400">
                         {new Date(activity.timestamp).toLocaleDateString()}
                       </p>
@@ -193,7 +195,9 @@ export default function Dashboard() {
                   </div>
                 ))
               ) : (
-                <p className="text-gray-500 dark:text-gray-400 text-sm">No recent activity</p>
+                <p className="text-gray-500 dark:text-gray-400 text-sm">
+                  No recent activity
+                </p>
               )}
             </div>
           </div>
@@ -201,23 +205,37 @@ export default function Dashboard() {
 
         {/* Recommended Topics */}
         <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">Recommended Topics</h2>
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+            Recommended Topics
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-              <h3 className="font-medium text-gray-900 dark:text-white">Algorithms</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Practice sorting and searching algorithms</p>
+              <h3 className="font-medium text-gray-900 dark:text-white">
+                Algorithms
+              </h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                Practice sorting and searching algorithms
+              </p>
             </div>
             <div className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-              <h3 className="font-medium text-gray-900 dark:text-white">Data Structures</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Learn about arrays, linked lists, and trees</p>
+              <h3 className="font-medium text-gray-900 dark:text-white">
+                Data Structures
+              </h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                Learn about arrays, linked lists, and trees
+              </p>
             </div>
             <div className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-              <h3 className="font-medium text-gray-900 dark:text-white">Problem Solving</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Improve your logical thinking skills</p>
+              <h3 className="font-medium text-gray-900 dark:text-white">
+                Problem Solving
+              </h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                Improve your logical thinking skills
+              </p>
             </div>
           </div>
         </div>
       </div>
     </div>
-  )
+  );
 }
