@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
-import NextAuth, { NextAuthOptions, Session, User } from "next-auth";
-import { JWT } from "next-auth/jwt";
+import NextAuth, { NextAuthOptions } from "next-auth";
 import GitHubProvider from "next-auth/providers/github";
 
 const authOptions: NextAuthOptions = {
@@ -10,27 +9,45 @@ const authOptions: NextAuthOptions = {
     GitHubProvider({
       clientId: process.env.GITHUB_CLIENT_ID!,
       clientSecret: process.env.GITHUB_CLIENT_SECRET!,
+      allowDangerousEmailAccountLinking: true,
     }),
   ],
   session: {
-    strategy: "jwt" as const,
+    strategy: "database" as const,
   },
   callbacks: {
-    async jwt({ token, user }) {
-      if (user) {
-        token.id = (user as User).id;
+    async signIn({ user, account, profile, email, credentials }) {
+      console.log("SignIn callback:", { user, account, profile, email });
+
+      // Allow account linking for OAuth providers
+      if (account?.provider === "github") {
+        return true;
       }
-      return token;
+
+      return true;
     },
-    async session({ session, token }: { session: Session; token: JWT }) {
-      if (token) {
-        session.user.id = token.id as string;
+    async session({ session, user }) {
+      console.log("Session callback:", { session, user });
+      if (user) {
+        session.user.id = user.id;
       }
       return session;
     },
   },
   pages: {
     signIn: "/auth/signin",
+  },
+  debug: true,
+  logger: {
+    error(code, metadata) {
+      console.error("NextAuth Error:", code, metadata);
+    },
+    warn(code) {
+      console.warn("NextAuth Warning:", code);
+    },
+    debug(code, metadata) {
+      console.log("NextAuth Debug:", code, metadata);
+    },
   },
 };
 
