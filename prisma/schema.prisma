@@ -1,0 +1,147 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String?
+  name      String?
+  image     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Profile details
+  bio       String?
+  location  String?
+  website   String?
+  github    String?
+  linkedin  String?
+
+  // Learning progress
+  streak    Int      @default(0)
+  level     String   @default("Beginner")
+  xp        Int      @default(0)
+
+  // Relations
+  progress     UserProgress[]
+  submissions  CodeSubmission[]
+  sessions     Session[]
+  accounts     Account[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  sessionToken String @unique
+  userId    String
+  expires   DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Category {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  description String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  // Relations
+  questions Question[]
+
+  @@map("categories")
+}
+
+model Question {
+  id            String     @id @default(cuid())
+  type          QuestionType
+  content       String     @db.Text
+  options       Json?      // For multiple choice questions
+  correctAnswer String     @db.Text
+  explanation   String?    @db.Text
+  difficulty    Difficulty
+  categoryId    String
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  // Relations
+  category Category       @relation(fields: [categoryId], references: [id])
+  progress UserProgress[]
+
+  @@map("questions")
+}
+
+model UserProgress {
+  id          String    @id @default(cuid())
+  userId      String
+  questionId  String
+  isCorrect   Boolean
+  completedAt DateTime  @default(now())
+  timeSpent   Int?      // in seconds
+  attempts    Int       @default(1)
+
+  // Relations
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@map("user_progress")
+}
+
+model CodeSubmission {
+  id        String   @id @default(cuid())
+  userId    String
+  code      String   @db.Text
+  language  String
+  createdAt DateTime @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("code_submissions")
+}
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+  CODE_COMPLETION
+  LOGIC_PUZZLE
+  ALGORITHM
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
