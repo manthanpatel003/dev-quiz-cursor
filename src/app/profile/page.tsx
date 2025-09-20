@@ -1,123 +1,125 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { useSession } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
-import { Button } from '@/components/ui/button'
-import { 
+import { Button } from "@/components/ui/button";
+import {
   ArrowLeftIcon,
-  UserIcon,
-  EnvelopeIcon,
-  MapPinIcon,
-  LinkIcon,
   CodeBracketIcon,
+  EnvelopeIcon,
   FireIcon,
-  TrophyIcon
-} from '@heroicons/react/24/outline'
-import toast from 'react-hot-toast'
+  LinkIcon,
+  MapPinIcon,
+  TrophyIcon,
+  UserIcon,
+} from "@heroicons/react/24/outline";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
 interface UserProfile {
-  id: string
-  name: string
-  email: string
-  bio?: string
-  location?: string
-  website?: string
-  github?: string
-  linkedin?: string
-  streak: number
-  level: string
-  xp: number
-  createdAt: string
+  id: string;
+  name: string;
+  email: string;
+  bio?: string;
+  location?: string;
+  website?: string;
+  github?: string;
+  linkedin?: string;
+  streak: number;
+  level: string;
+  xp: number;
+  createdAt: string;
 }
 
 export default function Profile() {
-  const { data: session, status } = useSession()
-  const router = useRouter()
-  const [profile, setProfile] = useState<UserProfile | null>(null)
-  const [isEditing, setIsEditing] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
+  const { data: session, status } = useSession();
+  const router = useRouter();
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
-    name: '',
-    bio: '',
-    location: '',
-    website: '',
-    github: '',
-    linkedin: ''
-  })
+    name: "",
+    bio: "",
+    location: "",
+    website: "",
+    github: "",
+    linkedin: "",
+  });
 
   useEffect(() => {
-    if (status === 'unauthenticated') {
-      router.push('/auth/signin')
+    if (status === "unauthenticated") {
+      router.push("/auth/signin");
     }
-  }, [status, router])
+  }, [status, router]);
 
   useEffect(() => {
     if (session?.user) {
       // In a real app, you would fetch the user profile from the API
       setProfile({
-        id: session.user.id || '',
-        name: session.user.name || '',
-        email: session.user.email || '',
-        bio: '',
-        location: '',
-        website: '',
-        github: '',
-        linkedin: '',
+        id: session.user.id || "",
+        name: session.user.name || "",
+        email: session.user.email || "",
+        bio: "",
+        location: "",
+        website: "",
+        github: "",
+        linkedin: "",
         streak: 0,
-        level: 'Beginner',
+        level: "Beginner",
         xp: 0,
-        createdAt: new Date().toISOString()
-      })
+        createdAt: new Date().toISOString(),
+      });
       setFormData({
-        name: session.user.name || '',
-        bio: '',
-        location: '',
-        website: '',
-        github: '',
-        linkedin: ''
-      })
+        name: session.user.name || "",
+        bio: "",
+        location: "",
+        website: "",
+        github: "",
+        linkedin: "",
+      });
     }
-  }, [session])
+  }, [session]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
-    })
-  }
+      [e.target.name]: e.target.value,
+    });
+  };
 
   const handleSave = async () => {
-    setIsLoading(true)
+    setIsLoading(true);
     try {
       // In a real app, you would send this to your API
-      await new Promise(resolve => setTimeout(resolve, 1000))
-      
-      setProfile(prev => prev ? { ...prev, ...formData } : null)
-      setIsEditing(false)
-      toast.success('Profile updated successfully!')
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      setProfile((prev) => (prev ? { ...prev, ...formData } : null));
+      setIsEditing(false);
+      toast.success("Profile updated successfully!");
     } catch (error) {
-      toast.error('Failed to update profile')
+      toast.error("Failed to update profile");
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   const handleCancel = () => {
     if (profile) {
       setFormData({
         name: profile.name,
-        bio: profile.bio || '',
-        location: profile.location || '',
-        website: profile.website || '',
-        github: profile.github || '',
-        linkedin: profile.linkedin || ''
-      })
+        bio: profile.bio || "",
+        location: profile.location || "",
+        website: profile.website || "",
+        github: profile.github || "",
+        linkedin: profile.linkedin || "",
+      });
     }
-    setIsEditing(false)
-  }
+    setIsEditing(false);
+  };
 
-  if (status === 'loading') {
+  if (status === "loading") {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
@@ -125,11 +127,11 @@ export default function Profile() {
           <p className="mt-4 text-gray-600 dark:text-gray-400">Loading...</p>
         </div>
       </div>
-    )
+    );
   }
 
   if (!session || !profile) {
-    return null
+    return null;
   }
 
   return (
@@ -141,7 +143,7 @@ export default function Profile() {
             <div className="flex items-center">
               <Button
                 variant="ghost"
-                onClick={() => router.push('/dashboard')}
+                onClick={() => router.push("/dashboard")}
                 className="mr-4"
               >
                 <ArrowLeftIcon className="h-5 w-5 mr-2" />
@@ -149,7 +151,9 @@ export default function Profile() {
               </Button>
               <div className="flex items-center space-x-2">
                 <CodeBracketIcon className="h-8 w-8 text-blue-600" />
-                <span className="text-xl font-bold text-gray-900 dark:text-white">AI Learning</span>
+                <span className="text-xl font-bold text-gray-900 dark:text-white">
+                  AI Learning
+                </span>
               </div>
             </div>
           </div>
@@ -192,7 +196,7 @@ export default function Profile() {
                       Cancel
                     </Button>
                     <Button onClick={handleSave} disabled={isLoading}>
-                      {isLoading ? 'Saving...' : 'Save'}
+                      {isLoading ? "Saving..." : "Save"}
                     </Button>
                   </>
                 ) : (
@@ -228,7 +232,7 @@ export default function Profile() {
                       />
                     ) : (
                       <p className="text-gray-900 dark:text-white">
-                        {profile.bio || 'No bio provided'}
+                        {profile.bio || "No bio provided"}
                       </p>
                     )}
                   </div>
@@ -250,7 +254,7 @@ export default function Profile() {
                         />
                       ) : (
                         <p className="text-gray-900 dark:text-white">
-                          {profile.location || 'Not specified'}
+                          {profile.location || "Not specified"}
                         </p>
                       )}
                     </div>
@@ -272,11 +276,16 @@ export default function Profile() {
                       ) : (
                         <p className="text-gray-900 dark:text-white">
                           {profile.website ? (
-                            <a href={profile.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-500">
+                            <a
+                              href={profile.website}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-600 hover:text-blue-500"
+                            >
                               {profile.website}
                             </a>
                           ) : (
-                            'Not specified'
+                            "Not specified"
                           )}
                         </p>
                       )}
@@ -298,11 +307,16 @@ export default function Profile() {
                       ) : (
                         <p className="text-gray-900 dark:text-white">
                           {profile.github ? (
-                            <a href={`https://github.com/${profile.github}`} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-500">
+                            <a
+                              href={`https://github.com/${profile.github}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-600 hover:text-blue-500"
+                            >
                               @{profile.github}
                             </a>
                           ) : (
-                            'Not specified'
+                            "Not specified"
                           )}
                         </p>
                       )}
@@ -324,11 +338,16 @@ export default function Profile() {
                       ) : (
                         <p className="text-gray-900 dark:text-white">
                           {profile.linkedin ? (
-                            <a href={`https://linkedin.com/in/${profile.linkedin}`} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-500">
+                            <a
+                              href={`https://linkedin.com/in/${profile.linkedin}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-600 hover:text-blue-500"
+                            >
                               {profile.linkedin}
                             </a>
                           ) : (
-                            'Not specified'
+                            "Not specified"
                           )}
                         </p>
                       )}
@@ -347,8 +366,12 @@ export default function Profile() {
                     <div className="flex items-center">
                       <FireIcon className="h-6 w-6 text-orange-600 mr-3" />
                       <div>
-                        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Current Streak</p>
-                        <p className="text-2xl font-bold text-gray-900 dark:text-white">{profile.streak} days</p>
+                        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                          Current Streak
+                        </p>
+                        <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                          {profile.streak} days
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -357,8 +380,12 @@ export default function Profile() {
                     <div className="flex items-center">
                       <TrophyIcon className="h-6 w-6 text-yellow-600 mr-3" />
                       <div>
-                        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Level</p>
-                        <p className="text-2xl font-bold text-gray-900 dark:text-white">{profile.level}</p>
+                        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                          Level
+                        </p>
+                        <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                          {profile.level}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -367,8 +394,12 @@ export default function Profile() {
                     <div className="flex items-center">
                       <CodeBracketIcon className="h-6 w-6 text-blue-600 mr-3" />
                       <div>
-                        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Experience Points</p>
-                        <p className="text-2xl font-bold text-gray-900 dark:text-white">{profile.xp} XP</p>
+                        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                          Experience Points
+                        </p>
+                        <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                          {profile.xp} XP
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -379,5 +410,5 @@ export default function Profile() {
         </div>
       </div>
     </div>
-  )
+  );
 }

@@ -11,19 +11,19 @@ let authToken: string | null = null;
 export const setAuthToken = (token: string | null) => {
   authToken = token;
   if (token) {
-    localStorage.setItem('auth_token', token);
+    localStorage.setItem("auth_token", token);
   } else {
-    localStorage.removeItem('auth_token');
+    localStorage.removeItem("auth_token");
   }
 };
 
 export const getAuthToken = (): string | null => {
   if (authToken) return authToken;
-  
-  if (typeof window !== 'undefined') {
-    authToken = localStorage.getItem('auth_token');
+
+  if (typeof window !== "undefined") {
+    authToken = localStorage.getItem("auth_token");
   }
-  
+
   return authToken;
 };
 
@@ -47,7 +47,7 @@ export async function apiRequest(
     if (token) {
       headers.Authorization = `Bearer ${token}`;
     } else {
-      throw new Error('Authentication required but no token found');
+      throw new Error("Authentication required but no token found");
     }
   }
 
@@ -60,12 +60,12 @@ export async function apiRequest(
     const error = await response
       .json()
       .catch(() => ({ message: "Unknown error" }));
-    
+
     // If unauthorized, clear the token
     if (response.status === 401 || response.status === 403) {
       setAuthToken(null);
     }
-    
+
     throw new Error(error.message || `HTTP error! status: ${response.status}`);
   }
 
@@ -96,28 +96,28 @@ export const api = {
 
   // Authentication methods
   login: async (email: string, password: string) => {
-    const response = await apiRequest('/auth/login', {
-      method: 'POST',
+    const response = await apiRequest("/auth/login", {
+      method: "POST",
       body: JSON.stringify({ email, password }),
     });
-    
+
     if (response.token) {
       setAuthToken(response.token);
     }
-    
+
     return response;
   },
 
   register: async (email: string, password: string, name: string) => {
-    const response = await apiRequest('/auth/register', {
-      method: 'POST',
+    const response = await apiRequest("/auth/register", {
+      method: "POST",
       body: JSON.stringify({ email, password, name }),
     });
-    
+
     if (response.token) {
       setAuthToken(response.token);
     }
-    
+
     return response;
   },
 
@@ -125,5 +125,5 @@ export const api = {
     setAuthToken(null);
   },
 
-  getProfile: () => apiRequest('/auth/profile', { requireAuth: true }),
+  getProfile: () => apiRequest("/auth/profile", { requireAuth: true }),
 };
